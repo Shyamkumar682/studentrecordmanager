@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="page-hero mb-4">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <div>
+                            <h2 class="fw-bold mb-1">Enrollment Details</h2>
+                            <p class="mb-0 opacity-75">Overview of enrolled courses, fees, and student information.</p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 no-print">
+                            <a th:href="@{/students/{id}/download(id=${enrollmentSummaryDTO.studentId})}"
+                               class="btn btn-light text-primary fw-semibold">
+                                <i class="bi bi-download me-1"></i> Download Record
+                            </a>
+                            <button type="button" onclick="window.print()" class="btn btn-light text-primary fw-semibold">
+                                <i class="bi bi-printer me-1"></i> Print / PDF
+                            </button>
+                            <a th:href="${source == 'dashboard'} ? @{/dashboard} : @{/enrollments/enrollmentList}"
+                               class="btn btn-dark bg-opacity-25 border-0">
+                                <i class="bi bi-arrow-left me-1"></i>
+                                <span th:text="${source == 'dashboard'} ? 'Back to Dashboard' : 'Back to Enrolled Students'">Back to Enrolled Students</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Student info and summary -->
+                    <div class="col-lg-4">
+                        <div class="card h-100 mb-0">
+                            <div class="card-header">
+                                <i class="bi bi-person-badge-fill text-primary me-2"></i>Student Information
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex align-items-center gap-3 mb-4">
+                                    <span class="avatar-circle" style="width: 48px; height: 48px; font-size: 1.1rem;"
+                                          th:text="${#strings.substring(enrollmentSummaryDTO.studentName, 0, 1)}">S</span>
+                                    <div>
+                                        <div class="fw-bold fs-5" th:text="${enrollmentSummaryDTO.studentName}"></div>
+                                        <div class="text-muted small" th:text="${enrollmentSummaryDTO.email}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="p-3 bg-light border rounded-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted">Total Courses</span>
+                                        <strong th:text="${enrollmentSummaryDTO.courseCount}"></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span class="text-muted">Total Fee</span>
+                                        <strong class="text-primary" th:text="${'Rs. ' + enrollmentSummaryDTO.totalFee}"></strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Courses table -->
+                    <div class="col-lg-8">
+                        <div class="card h-100 mb-0">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-journal-check text-primary me-2"></i>Enrolled Courses</span>
+                                <span class="code-badge" th:text="${enrollmentSummaryDTO.courseCount + ' Active'}"></span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Course Name</th>
+                                                <th>Description</th>
+                                                <th class="text-end">Fee</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="course : ${enrollmentSummaryDTO.courseList}">
+                                                <td data-label="Course Name" class="fw-semibold" th:text="${course.courseName}"></td>
+                                                <td data-label="Description" class="text-secondary" th:text="${course.description}"></td>
+                                                <td data-label="Fee" class="text-end fw-semibold" th:text="${'Rs. ' + course.fee}"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4" th:insert="~{fragments/marks-fields :: studentMarksCard(${marks}, ${enrollmentSummaryDTO.studentId})}"></div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>

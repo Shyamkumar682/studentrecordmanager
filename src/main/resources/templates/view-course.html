@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
+                    <div>
+                        <h2 class="page-title">Course Details</h2>
+                        <p class="page-subtitle">Complete overview of the selected course.</p>
+                    </div>
+                    <a th:href="@{/course/list}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to List
+                    </a>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-info-circle-fill text-primary me-2"></i>Course Information</span>
+                        <span th:class="${course.active} ? 'soft-badge-success' : 'soft-badge-danger'"
+                              th:text="${course.active} ? 'Active' : 'Inactive'"></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="detail-row">
+                            <div class="detail-label">Course Name</div>
+                            <div class="detail-value fw-semibold" th:text="${course.courseName}"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Course Code</div>
+                            <div class="detail-value"><span class="code-badge" th:text="${course.courseCode}"></span></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Course Fee</div>
+                            <div class="detail-value fw-semibold" th:text="${'Rs. ' + course.fee}"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Duration</div>
+                            <div class="detail-value" th:text="${course.duration}"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Status</div>
+                            <div class="detail-value" th:text="${course.active} ? 'Yes' : 'No'"></div>
+                        </div>
+                        <div class="detail-row align-items-start">
+                            <div class="detail-label">Description</div>
+                            <div class="detail-value text-secondary" th:text="${course.description}"></div>
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-end gap-2">
+                        <form th:action="@{/course/{id}/delete(id=${course.id})}" method="post"
+                              onsubmit="return confirm('Delete this course and its enrollments?');">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i> Delete Course
+                            </button>
+                        </form>
+                        <a th:href="@{'/course/' + ${course.id} + '/edit'}" class="btn btn-primary">
+                            <i class="bi bi-pencil me-1"></i> Edit Course
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>

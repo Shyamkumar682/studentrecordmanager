@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
+                    <div>
+                        <h2 class="page-title">Add Student Marks</h2>
+                        <p class="page-subtitle">Enter marks (0 - 100) for all six core subjects.</p>
+                    </div>
+                    <a th:href="@{/marks/list}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Marks List
+                    </a>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="bi bi-award-fill text-primary me-2"></i>Subject Marks Entry
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/marks/save}" th:object="${marksDto}" method="post">
+                            <input type="hidden" name="returnTo" th:value="${returnTo}" />
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-5">
+                                    <label for="studentSearch" class="form-label">Filter Student</label>
+                                    <input type="search" id="studentSearch" class="form-control"
+                                           placeholder="Search by ID, name, or email...">
+                                </div>
+                                <div class="col-md-7">
+                                    <label for="studentId" class="form-label">Select Student</label>
+                                    <select id="studentId" class="form-select"
+                                        th:field="*{studentId}"
+                                        th:classappend="${#fields.hasErrors('studentId')} ? 'is-invalid' : ''" required>
+                                        <option value="">Choose a student...</option>
+                                        <option th:each="student : ${studentList}"
+                                            th:value="${student.id}"
+                                            th:text="${'#' + student.id + ' - ' + student.fullName + ' (' + student.email + ')'}">
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback"
+                                        th:if="${#fields.hasErrors('studentId')}"
+                                        th:errors="*{studentId}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <th:block th:replace="~{fragments/marks-fields :: subjectInputs}"></th:block>
+
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="reset" class="btn btn-light">Reset</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-1"></i> Save Marks
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+    <th:block th:replace="~{fragments/marks-fields :: marksScripts}"></th:block>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const search = document.getElementById('studentSearch');
+            const select = document.getElementById('studentId');
+            if (search && select) {
+                search.addEventListener('input', () => {
+                    const q = search.value.trim().toLowerCase();
+                    Array.from(select.options).forEach((opt, idx) => {
+                        if (idx === 0) return;
+                        opt.hidden = q.length > 0 && !opt.textContent.toLowerCase().includes(q);
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

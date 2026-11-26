@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="page-hero mb-4">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <div>
+                            <h2 class="fw-bold mb-1">Student Marks</h2>
+                            <p class="mb-0 opacity-75">Manage subject-wise scores for Java, IIOT, Sensing Technology, Digital Electronic, Computer Network &amp; Probability.</p>
+                        </div>
+                        <a th:href="@{/marks/new}" class="btn btn-light text-primary fw-semibold">
+                            <i class="bi bi-plus-lg me-1"></i> Add Marks
+                        </a>
+                    </div>
+                </div>
+
+                <div th:if="${message}" class="alert alert-success d-flex align-items-center gap-2 mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span th:text="${message}"></span>
+                </div>
+
+                <form th:replace="~{fragments/layout :: searchBar(@{/marks/list}, 'Find marks by student ID, name, or email...', ${keyword})}"></form>
+
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-award-fill text-primary me-2"></i>Marksheet Records</span>
+                        <span class="badge bg-light text-secondary border" th:text="${marksPage.totalElements + ' Total'}"></span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="empty-state" th:if="${marksPage.content.isEmpty()}">
+                            <i class="bi bi-journal-check"></i>
+                            <div class="fw-semibold text-dark mb-1">No marks added yet</div>
+                            <p class="small mb-3">Add subject marks for any active student to generate their marksheet.</p>
+                            <a th:href="@{/marks/new}" class="btn btn-sm btn-primary">Add Student Marks</a>
+                        </div>
+
+                        <div class="table-responsive" th:if="${!marksPage.content.isEmpty()}">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Java</th>
+                                        <th>IIOT</th>
+                                        <th>Sensing Tech</th>
+                                        <th>Digital Elec</th>
+                                        <th>Comp. Net</th>
+                                        <th>Probability</th>
+                                        <th>Total</th>
+                                        <th>% / Grade</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="m : ${marksPage.content}">
+                                        <td data-label="Student">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="avatar-circle" th:text="${#strings.substring(m.studentName, 0, 1)}">S</span>
+                                                <div>
+                                                    <div class="fw-semibold" th:text="${m.studentName}"></div>
+                                                    <small class="text-muted" th:text="${m.studentEmail}"></small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td data-label="Java" th:text="${m.javaMarks}"></td>
+                                        <td data-label="IIOT" th:text="${m.iiotMarks}"></td>
+                                        <td data-label="Sensing Tech" th:text="${m.sensingTechnologyMarks}"></td>
+                                        <td data-label="Digital Elec" th:text="${m.digitalElectronicMarks}"></td>
+                                        <td data-label="Comp. Net" th:text="${m.computerNetworkMarks}"></td>
+                                        <td data-label="Probability" th:text="${m.probabilityMarks}"></td>
+                                        <td data-label="Total" class="fw-bold" th:text="${m.totalMarks + ' / 600'}"></td>
+                                        <td data-label="Grade">
+                                            <span class="fw-semibold me-1" th:text="${m.percentage + '%'}"></span>
+                                            <span class="code-badge" th:text="${m.grade}"></span>
+                                        </td>
+                                        <td data-label="Actions" class="text-end">
+                                            <div class="d-inline-flex gap-1">
+                                                <a th:href="@{/marks/{id}(id=${m.id})}" class="btn btn-sm btn-light" title="View Marksheet">
+                                                    <i class="bi bi-eye text-primary"></i>
+                                                </a>
+                                                <a th:href="@{/marks/{id}/edit(id=${m.id})}" class="btn btn-sm btn-light" title="Edit Marks">
+                                                    <i class="bi bi-pencil text-warning"></i>
+                                                </a>
+                                                <form th:action="@{/marks/{id}/delete(id=${m.id})}" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Delete marks record for this student?');">
+                                                    <button type="submit" class="btn btn-sm btn-light" title="Delete Marks">
+                                                        <i class="bi bi-trash text-danger"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card-footer" th:if="${marksPage.totalPages > 1}">
+                        <nav aria-label="Marks pagination">
+                            <ul class="pagination justify-content-end flex-wrap mt-0">
+                                <li class="page-item" th:classappend="${marksPage.first} ? 'disabled'">
+                                    <a class="page-link" th:href="@{'/marks/list'(page=${marksPage.first ? 0 : marksPage.number - 1}, size=${marksPage.size}, keyword=${keyword})}">Previous</a>
+                                </li>
+                                <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, marksPage.totalPages - 1)}"
+                                    th:classappend="${pageNum} == ${marksPage.number} ? 'active' : ''">
+                                    <a class="page-link" th:href="@{'/marks/list'(page=${pageNum}, size=${marksPage.size}, keyword=${keyword})}" th:text="${pageNum + 1}"></a>
+                                </li>
+                                <li class="page-item" th:classappend="${marksPage.last} ? 'disabled'">
+                                    <a class="page-link" th:href="@{'/marks/list'(page=${marksPage.last ? marksPage.number : marksPage.number + 1}, size=${marksPage.size}, keyword=${keyword})}">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>

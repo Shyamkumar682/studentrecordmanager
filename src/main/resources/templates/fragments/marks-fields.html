@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+    <th:block th:fragment="subjectInputs">
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label for="javaMarks" class="form-label">Java (0 - 100)</label>
+                <input type="number" min="0" max="100" class="form-control mark-input" id="javaMarks"
+                    th:field="*{javaMarks}"
+                    th:classappend="${#fields.hasErrors('javaMarks')} ? 'is-invalid' : ''"
+                    placeholder="e.g. 85" th:required="${requiredMarks == null or requiredMarks}">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('javaMarks')}" th:errors="*{javaMarks}"></div>
+            </div>
+
+            <div class="col-md-4">
+                <label for="iiotMarks" class="form-label">IIOT (0 - 100)</label>
+                <input type="number" min="0" max="100" class="form-control mark-input" id="iiotMarks"
+                    th:field="*{iiotMarks}"
+                    th:classappend="${#fields.hasErrors('iiotMarks')} ? 'is-invalid' : ''"
+                    placeholder="e.g. 82" th:required="${requiredMarks == null or requiredMarks}">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('iiotMarks')}" th:errors="*{iiotMarks}"></div>
+            </div>
+
+            <div class="col-md-4">
+                <label for="sensingTechnologyMarks" class="form-label">Sensing Technology (0 - 100)</label>
+                <input type="number" min="0" max="100" class="form-control mark-input" id="sensingTechnologyMarks"
+                    th:field="*{sensingTechnologyMarks}"
+                    th:classappend="${#fields.hasErrors('sensingTechnologyMarks')} ? 'is-invalid' : ''"
+                    placeholder="e.g. 79" th:required="${requiredMarks == null or requiredMarks}">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('sensingTechnologyMarks')}" th:errors="*{sensingTechnologyMarks}"></div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label for="digitalElectronicMarks" class="form-label">Digital Electronic (0 - 100)</label>
+                <input type="number" min="0" max="100" class="form-control mark-input" id="digitalElectronicMarks"
+                    th:field="*{digitalElectronicMarks}"
+                    th:classappend="${#fields.hasErrors('digitalElectronicMarks')} ? 'is-invalid' : ''"
+                    placeholder="e.g. 88" th:required="${requiredMarks == null or requiredMarks}">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('digitalElectronicMarks')}" th:errors="*{digitalElectronicMarks}"></div>
+            </div>
+
+            <div class="col-md-4">
+                <label for="computerNetworkMarks" class="form-label">Computer Network (0 - 100)</label>
+                <input type="number" min="0" max="100" class="form-control mark-input" id="computerNetworkMarks"
+                    th:field="*{computerNetworkMarks}"
+                    th:classappend="${#fields.hasErrors('computerNetworkMarks')} ? 'is-invalid' : ''"
+                    placeholder="e.g. 84" th:required="${requiredMarks == null or requiredMarks}">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('computerNetworkMarks')}" th:errors="*{computerNetworkMarks}"></div>
+            </div>
+
+            <div class="col-md-4">
+                <label for="probabilityMarks" class="form-label">Probability (0 - 100)</label>
+                <input type="number" min="0" max="100" class="form-control mark-input" id="probabilityMarks"
+                    th:field="*{probabilityMarks}"
+                    th:classappend="${#fields.hasErrors('probabilityMarks')} ? 'is-invalid' : ''"
+                    placeholder="e.g. 90" th:required="${requiredMarks == null or requiredMarks}">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('probabilityMarks')}" th:errors="*{probabilityMarks}"></div>
+            </div>
+        </div>
+
+        <div class="p-3 bg-light border rounded-3 mb-4">
+            <div class="row text-center g-3">
+                <div class="col-4">
+                    <div class="text-muted small">Total Marks</div>
+                    <div class="fw-bold fs-5" id="liveTotalMarks">0 / 600</div>
+                </div>
+                <div class="col-4">
+                    <div class="text-muted small">Percentage</div>
+                    <div class="fw-bold fs-5 text-primary" id="livePercentage">0.00%</div>
+                </div>
+                <div class="col-4">
+                    <div class="text-muted small">Estimated Grade</div>
+                    <div><span class="code-badge fs-6" id="liveGrade">F</span></div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <th:block th:fragment="marksScripts">
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const inputs = document.querySelectorAll('.mark-input');
+                const totalEl = document.getElementById('liveTotalMarks');
+                const pctEl = document.getElementById('livePercentage');
+                const gradeEl = document.getElementById('liveGrade');
+
+                function computeGrade(pct) {
+                    if (pct >= 90) return 'A+';
+                    if (pct >= 80) return 'A';
+                    if (pct >= 70) return 'B';
+                    if (pct >= 60) return 'C';
+                    if (pct >= 50) return 'D';
+                    return 'F';
+                }
+
+                function updatePreview() {
+                    let sum = 0;
+                    inputs.forEach(input => {
+                        const val = parseInt(input.value, 10);
+                        if (!Number.isNaN(val)) {
+                            sum += Math.max(0, Math.min(100, val));
+                        }
+                    });
+                    const pct = sum / 6.0;
+                    if (totalEl) totalEl.textContent = `${sum} / 600`;
+                    if (pctEl) pctEl.textContent = `${pct.toFixed(2)}%`;
+                    if (gradeEl) gradeEl.textContent = computeGrade(pct);
+                }
+
+                inputs.forEach(input => input.addEventListener('input', updatePreview));
+                updatePreview();
+            });
+        </script>
+    </th:block>
+
+    <th:block th:fragment="marksTable(marks)">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Max Marks</th>
+                        <th>Marks Obtained</th>
+                        <th class="text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td data-label="Subject" class="fw-semibold">Java</td>
+                        <td data-label="Max Marks">100</td>
+                        <td data-label="Marks Obtained" class="fw-bold" th:text="${marks.javaMarks}"></td>
+                        <td data-label="Status" class="text-end">
+                            <span th:class="${marks.javaMarks >= 40} ? 'soft-badge-success' : 'soft-badge-danger'"
+                                  th:text="${marks.javaMarks >= 40} ? 'Pass' : 'Fail'"></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td data-label="Subject" class="fw-semibold">IIOT</td>
+                        <td data-label="Max Marks">100</td>
+                        <td data-label="Marks Obtained" class="fw-bold" th:text="${marks.iiotMarks}"></td>
+                        <td data-label="Status" class="text-end">
+                            <span th:class="${marks.iiotMarks >= 40} ? 'soft-badge-success' : 'soft-badge-danger'"
+                                  th:text="${marks.iiotMarks >= 40} ? 'Pass' : 'Fail'"></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td data-label="Subject" class="fw-semibold">Sensing Technology</td>
+                        <td data-label="Max Marks">100</td>
+                        <td data-label="Marks Obtained" class="fw-bold" th:text="${marks.sensingTechnologyMarks}"></td>
+                        <td data-label="Status" class="text-end">
+                            <span th:class="${marks.sensingTechnologyMarks >= 40} ? 'soft-badge-success' : 'soft-badge-danger'"
+                                  th:text="${marks.sensingTechnologyMarks >= 40} ? 'Pass' : 'Fail'"></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td data-label="Subject" class="fw-semibold">Digital Electronic</td>
+                        <td data-label="Max Marks">100</td>
+                        <td data-label="Marks Obtained" class="fw-bold" th:text="${marks.digitalElectronicMarks}"></td>
+                        <td data-label="Status" class="text-end">
+                            <span th:class="${marks.digitalElectronicMarks >= 40} ? 'soft-badge-success' : 'soft-badge-danger'"
+                                  th:text="${marks.digitalElectronicMarks >= 40} ? 'Pass' : 'Fail'"></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td data-label="Subject" class="fw-semibold">Computer Network</td>
+                        <td data-label="Max Marks">100</td>
+                        <td data-label="Marks Obtained" class="fw-bold" th:text="${marks.computerNetworkMarks}"></td>
+                        <td data-label="Status" class="text-end">
+                            <span th:class="${marks.computerNetworkMarks >= 40} ? 'soft-badge-success' : 'soft-badge-danger'"
+                                  th:text="${marks.computerNetworkMarks >= 40} ? 'Pass' : 'Fail'"></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td data-label="Subject" class="fw-semibold">Probability</td>
+                        <td data-label="Max Marks">100</td>
+                        <td data-label="Marks Obtained" class="fw-bold" th:text="${marks.probabilityMarks}"></td>
+                        <td data-label="Status" class="text-end">
+                            <span th:class="${marks.probabilityMarks >= 40} ? 'soft-badge-success' : 'soft-badge-danger'"
+                                  th:text="${marks.probabilityMarks >= 40} ? 'Pass' : 'Fail'"></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </th:block>
+
+    <div th:fragment="studentMarksCard(marks, studentId)" class="card mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span><i class="bi bi-award-fill text-primary me-2"></i>Academic Marks</span>
+            <div class="d-flex align-items-center gap-2" th:if="${marks != null}">
+                <span class="badge bg-light text-dark border" th:text="${'Total: ' + marks.totalMarks + ' / 600'}"></span>
+                <span class="badge bg-light text-primary border" th:text="${marks.percentage + '%'}"></span>
+                <span class="code-badge" th:text="${'Grade ' + marks.grade}"></span>
+                <a th:href="@{/marks/{id}/edit(id=${marks.id})}" class="btn btn-sm btn-light" title="Edit Marks">
+                    <i class="bi bi-pencil text-warning me-1"></i> Edit Marks
+                </a>
+            </div>
+            <a th:if="${marks == null}" th:href="@{/marks/new(studentId=${studentId})}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg me-1"></i> Add Marks
+            </a>
+        </div>
+        <div class="card-body p-0">
+            <div class="empty-state" th:if="${marks == null}">
+                <i class="bi bi-award"></i>
+                <div class="fw-semibold text-dark mb-1">No marks recorded yet</div>
+                <p class="small mb-3">Add marks for Java, IIOT, Sensing Technology, Digital Electronic, Computer Network, and Probability.</p>
+                <a th:href="@{/marks/new(studentId=${studentId})}" class="btn btn-sm btn-primary">Add Marks Now</a>
+            </div>
+            <th:block th:if="${marks != null}">
+                <th:block th:replace="~{fragments/marks-fields :: marksTable(${marks})}"></th:block>
+            </th:block>
+        </div>
+    </div>
+
+</body>
+</html>

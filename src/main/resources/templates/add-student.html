@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
+                    <div>
+                        <h2 class="page-title">Add New Student</h2>
+                        <p class="page-subtitle">Register a student profile for course enrollments.</p>
+                    </div>
+                    <a th:href="@{/students/list}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to List
+                    </a>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="bi bi-person-plus-fill text-primary me-2"></i>Student Details
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/students/save}" method="post" th:object="${studentDto}">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="firstName" class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="firstName"
+                                        th:field="*{firstName}"
+                                        th:classappend="${#fields.hasErrors('firstName')} ? 'is-invalid' : ''"
+                                        placeholder="e.g. Aarav">
+                                    <div class="invalid-feedback"
+                                        th:if="${#fields.hasErrors('firstName')}"
+                                        th:errors="*{firstName}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="lastName" class="form-label">Last Name <span class="text-muted fw-normal">(Optional)</span></label>
+                                    <input type="text" class="form-control" id="lastName"
+                                        th:field="*{lastName}"
+                                        th:classappend="${#fields.hasErrors('lastName')} ? 'is-invalid' : ''"
+                                        placeholder="e.g. Sharma (optional)">
+                                    <div class="invalid-feedback"
+                                        th:if="${#fields.hasErrors('lastName')}"
+                                        th:errors="*{lastName}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="email"
+                                        th:field="*{email}"
+                                        th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                                        placeholder="e.g. aarav.sharma@student.in">
+                                    <div class="invalid-feedback"
+                                        th:if="${#fields.hasErrors('email')}"
+                                        th:errors="*{email}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phone"
+                                        th:field="*{phoneNumber}"
+                                        placeholder="e.g. 9876543210">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="portalPassword" class="form-label">Student Portal Password</label>
+                                <input type="text" class="form-control" id="portalPassword"
+                                    th:field="*{portalPassword}"
+                                    placeholder="Auto: First 4 letters + Serial No (e.g. Rahu5)">
+                                <div class="form-text small">
+                                    Leave blank to automatically fix the student login password as <code>First 4 letters of First Name + Serial No (ID)</code>.
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="address" class="form-label">Address</label>
+                                <textarea class="form-control" id="address" rows="3"
+                                    th:field="*{address}"
+                                    th:classappend="${#fields.hasErrors('address')} ? 'is-invalid' : ''"
+                                    placeholder="Enter full address..."></textarea>
+                                <div class="invalid-feedback"
+                                    th:if="${#fields.hasErrors('address')}"
+                                    th:errors="*{address}">
+                                </div>
+                            </div>
+
+                            <div class="border rounded-3 p-3 bg-light bg-opacity-50 mb-4">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <div class="fw-semibold text-dark">
+                                            <i class="bi bi-award-fill text-primary me-1"></i> Academic Marks
+                                            <span class="badge bg-white text-secondary border ms-1">Optional</span>
+                                        </div>
+                                        <div class="text-muted small">Optionally enter subject marks while registering this student (leave empty to skip).</div>
+                                    </div>
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="addMarksToggle"
+                                            th:field="*{addMarks}">
+                                        <label class="form-check-label fw-semibold small" for="addMarksToggle">Add Marks Now</label>
+                                    </div>
+                                </div>
+
+                                <div id="optionalMarksSection" class="mt-3 pt-3 border-top"
+                                     th:style="${studentDto.addMarks or studentDto.hasAnyMarksInput()} ? '' : 'display: none;'">
+                                    <div th:with="requiredMarks=false">
+                                        <th:block th:replace="~{fragments/marks-fields :: subjectInputs}"></th:block>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="reset" class="btn btn-light" id="resetStudentFormBtn">Reset</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-1"></i> Save Student
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+    <th:block th:replace="~{fragments/marks-fields :: marksScripts}"></th:block>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggle = document.getElementById('addMarksToggle');
+            const section = document.getElementById('optionalMarksSection');
+            const resetBtn = document.getElementById('resetStudentFormBtn');
+            const markInputs = section ? section.querySelectorAll('.mark-input') : [];
+
+            function syncMarksVisibility() {
+                if (!toggle || !section) return;
+                section.style.display = toggle.checked ? '' : 'none';
+            }
+
+            if (toggle && section) {
+                if (Array.from(markInputs).some(inp => inp.value !== '' || inp.classList.contains('is-invalid'))) {
+                    toggle.checked = true;
+                }
+                syncMarksVisibility();
+                toggle.addEventListener('change', () => {
+                    syncMarksVisibility();
+                    if (!toggle.checked) {
+                        markInputs.forEach(inp => {
+                            inp.value = '';
+                            inp.dispatchEvent(new Event('input'));
+                        });
+                    }
+                });
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    setTimeout(() => {
+                        syncMarksVisibility();
+                        markInputs.forEach(inp => inp.dispatchEvent(new Event('input')));
+                    }, 0);
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

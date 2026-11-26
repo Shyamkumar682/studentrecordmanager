@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="page-hero mb-4">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <div>
+                            <h2 class="fw-bold mb-1">Enroll Student to Courses</h2>
+                            <p class="mb-0 opacity-75">Select one or more active courses and assign them to a student.</p>
+                        </div>
+                        <a th:href="@{/enrollments/enrollmentList}" class="btn btn-light text-primary fw-semibold">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Enrollments
+                        </a>
+                    </div>
+                </div>
+
+                <form th:action="@{/enrollments/enrollCourse}" th:object="${enrollmentDto}" method="post">
+                    <div class="row g-4">
+                        <!-- Left: Course selection -->
+                        <div class="col-lg-8">
+                            <div class="card h-100 mb-0">
+                                <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+                                    <div>
+                                        <i class="bi bi-list-check text-primary me-2"></i>Course Selection
+                                        <span class="text-muted small fw-normal ms-1">(Multi-select allowed)</span>
+                                    </div>
+                                    <input type="search" id="courseSearch" class="form-control form-control-sm" style="max-width: 240px;"
+                                           placeholder="Search courses...">
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="alert alert-danger m-3 mb-0 d-block"
+                                         th:if="${#fields.hasErrors('courseIds')}"
+                                         th:errors="*{courseIds}">
+                                    </div>
+
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle" id="courseTable">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 70px;">Select</th>
+                                                    <th>Course Name</th>
+                                                    <th class="text-end">Fee</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr th:each="course : ${courseList}" class="course-row">
+                                                    <td data-label="Select">
+                                                        <div class="form-check">
+                                                            <input class="form-check-input course-checkbox" type="checkbox"
+                                                                th:field="*{courseIds}"
+                                                                th:value="${course.id}"
+                                                                th:id="|course-${course.id}|"
+                                                                th:data-fee="${course.fee}"
+                                                                th:data-name="${course.courseName}">
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Course Name">
+                                                        <label class="fw-semibold mb-0 d-block" style="cursor: pointer;"
+                                                               th:for="|course-${course.id}|"
+                                                               th:text="${course.courseName}"></label>
+                                                        <small class="text-muted" th:text="${course.courseCode + ' • ' + course.duration}"></small>
+                                                    </td>
+                                                    <td data-label="Fee" class="text-end fw-semibold"
+                                                        th:text="${'Rs. ' + #numbers.formatDecimal(course.fee, 1, 'COMMA', 2, 'POINT')}"></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Student details and total -->
+                        <div class="col-lg-4">
+                            <div class="card sticky-summary mb-0">
+                                <div class="card-header">
+                                    <i class="bi bi-person-check-fill text-primary me-2"></i>Student &amp; Summary
+                                </div>
+                                <div class="card-body d-flex flex-column gap-3">
+                                    <div>
+                                        <label for="studentSearch" class="form-label">Filter Students</label>
+                                        <input type="search" id="studentSearch" class="form-control form-control-sm mb-2"
+                                               placeholder="Type student ID, name, or email...">
+
+                                        <label for="studentSelect" class="form-label">Select Student</label>
+                                        <select id="studentSelect" class="form-select mb-2"
+                                            th:field="*{studentId}"
+                                            th:classappend="${#fields.hasErrors('studentId')} ? 'is-invalid' : ''">
+                                            <option value="" selected>Select a student</option>
+                                            <option th:each="student : ${studentList}"
+                                                th:value="${student.id}"
+                                                th:data-name="${student.fullName}"
+                                                th:data-email="${student.email}"
+                                                th:text="${'#' + student.id + ' - ' + student.fullName + ' (' + student.email + ')'}">
+                                            </option>
+                                        </select>
+                                        <div class="invalid-feedback"
+                                            th:if="${#fields.hasErrors('studentId')}"
+                                            th:errors="*{studentId}">
+                                        </div>
+
+                                        <div class="p-3 bg-light border rounded-3 mt-2">
+                                            <div class="text-muted small">Selected Student</div>
+                                            <div class="fw-semibold mb-0" id="selectedStudent">None</div>
+                                            <div class="small text-muted" id="selectedEmail">-</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-3 bg-light border rounded-3">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="text-muted small">Courses Selected</span>
+                                            <strong id="selectedCourseCount">0</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted small">Total Fee</span>
+                                            <strong class="text-primary fs-5" id="totalfees">Rs. 0.00</strong>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="text-muted small fw-semibold mb-2">Selected Courses</div>
+                                        <ul class="list-unstyled small mb-3 d-flex flex-column gap-1" id="selectedCourses">
+                                            <li class="text-muted">No course selected</li>
+                                        </ul>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <a th:href="@{/enrollments/enrollmentList}" class="btn btn-light flex-grow-1">
+                                                <i class="bi bi-x-lg me-1"></i> Cancel
+                                            </a>
+                                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                                <i class="bi bi-check2-circle me-1"></i> Enroll
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script th:inline="javascript">
+        const checkboxes = document.querySelectorAll(".course-checkbox");
+        const selectedCourseCount = document.getElementById("selectedCourseCount");
+        const totalfees = document.getElementById("totalfees");
+        const selectedCourses = document.getElementById("selectedCourses");
+        const selectedStudent = document.getElementById("selectedStudent");
+        const selectedEmail = document.getElementById("selectedEmail");
+        const studentSelect = document.getElementById("studentSelect");
+        const courseSearch = document.getElementById("courseSearch");
+        const studentSearch = document.getElementById("studentSearch");
+
+        function updateSummary() {
+            const selected = [];
+            let total = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    const fee = parseFloat(cb.dataset.fee || "0");
+                    selected.push({ name: cb.dataset.name, fee });
+                    total += fee;
+                }
+            });
+
+            selectedCourseCount.textContent = selected.length.toString();
+            totalfees.textContent = "Rs. " + total.toFixed(2);
+
+            selectedCourses.innerHTML = "";
+            if (selected.length === 0) {
+                const li = document.createElement("li");
+                li.className = "text-muted";
+                li.textContent = "No course selected";
+                selectedCourses.appendChild(li);
+            } else {
+                selected.forEach(item => {
+                    const li = document.createElement("li");
+                    li.className = "d-flex justify-content-between";
+                    const nameSpan = document.createElement("span");
+                    nameSpan.textContent = item.name;
+                    const feeSpan = document.createElement("strong");
+                    feeSpan.textContent = "Rs. " + item.fee.toFixed(2);
+                    li.appendChild(nameSpan);
+                    li.appendChild(feeSpan);
+                    selectedCourses.appendChild(li);
+                });
+            }
+        }
+
+        function updateStudent() {
+            const opt = studentSelect && studentSelect.value ? studentSelect.options[studentSelect.selectedIndex] : null;
+            selectedStudent.textContent = opt && opt.dataset.name ? opt.dataset.name : "None";
+            selectedEmail.textContent = opt && opt.dataset.email ? opt.dataset.email : "-";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            checkboxes.forEach(cb => cb.addEventListener("change", updateSummary));
+            if (studentSelect) {
+                studentSelect.addEventListener("change", updateStudent);
+            }
+            if (courseSearch) {
+                courseSearch.addEventListener("input", () => {
+                    const q = courseSearch.value.trim().toLowerCase();
+                    document.querySelectorAll("#courseTable tbody .course-row").forEach(row => {
+                        row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+                    });
+                });
+            }
+            if (studentSearch && studentSelect) {
+                studentSearch.addEventListener("input", () => {
+                    const q = studentSearch.value.trim().toLowerCase();
+                    Array.from(studentSelect.options).forEach((opt, idx) => {
+                        if (idx === 0) return;
+                        opt.hidden = q.length > 0 && !opt.textContent.toLowerCase().includes(q);
+                    });
+                });
+            }
+            updateSummary();
+            updateStudent();
+        });
+    </script>
+</body>
+
+</html>

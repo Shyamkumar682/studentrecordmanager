@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <aside id="sidebar-wrapper">
+            <div class="sidebar-heading">
+                <span class="brand-badge"><i class="bi bi-mortarboard-fill"></i></span>
+                <div>
+                    <div class="lh-sm">SMS Portal</div>
+                    <small class="text-secondary fw-normal" style="font-size: 0.72rem;">Student Portal</small>
+                </div>
+            </div>
+
+            <div class="list-group list-group-flush">
+                <div class="sidebar-section-label">My Academics</div>
+                <a th:href="@{/student/dashboard}" class="sidebar-link active">
+                    <i class="bi bi-grid-1x2-fill"></i> My Dashboard
+                </a>
+                <a href="#profile-section" class="sidebar-link">
+                    <i class="bi bi-person-vcard-fill"></i> My Profile
+                </a>
+                <a href="#courses-section" class="sidebar-link">
+                    <i class="bi bi-journal-bookmark-fill"></i> Enrolled Courses
+                </a>
+                <a href="#marks-section" class="sidebar-link">
+                    <i class="bi bi-award-fill"></i> My Marks
+                </a>
+
+                <div class="sidebar-section-label">Records</div>
+                <a th:href="@{/student/record/download}" class="sidebar-link">
+                    <i class="bi bi-download"></i> Download CSV Record
+                </a>
+            </div>
+        </aside>
+
+        <div id="page-content-wrapper">
+            <nav class="navbar navbar-expand-lg navbar-light top-navbar">
+                <div class="container-fluid px-2">
+                    <div class="d-flex align-items-center gap-3">
+                        <button class="nav-toggle-btn" id="sidebarToggle" type="button" title="Toggle navigation">
+                            <i class="bi bi-list fs-5"></i>
+                        </button>
+                        <span class="fw-semibold text-secondary d-none d-sm-inline" style="font-size: 0.92rem;">
+                            Student Portal
+                        </span>
+                    </div>
+                    <div class="ms-auto d-flex align-items-center gap-2">
+                        <a th:href="@{/student/record/download}" class="btn btn-sm btn-primary d-none d-md-inline-flex align-items-center no-print">
+                            <i class="bi bi-download me-1"></i> Download Record
+                        </a>
+                        <div class="admin-pill">
+                            <span class="admin-avatar" th:text="${#strings.substring(student.firstName, 0, 1)}">S</span>
+                            <span th:text="${student.fullName}">Student</span>
+                        </div>
+                        <form method="post" th:action="@{/student/logout}" class="d-inline no-print">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <button type="submit" class="btn btn-sm top-logout-btn d-inline-flex align-items-center justify-content-center"
+                                    data-tooltip="Logout" aria-label="Logout">
+                                <i class="bi bi-box-arrow-right"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="page-hero mb-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                        <div>
+                            <div class="small text-white-50 fw-semibold text-uppercase mb-1">
+                                Student ID #<span th:text="${student.id}"></span>
+                            </div>
+                            <h2 class="fw-bold mb-1" th:text="|Welcome, ${student.fullName}!|"></h2>
+                            <p class="mb-0 opacity-75 small" th:text="${student.email}"></p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 no-print">
+                            <button type="button" onclick="window.print()" class="btn btn-light btn-sm">
+                                <i class="bi bi-printer me-1"></i> Print / PDF
+                            </button>
+                            <a th:href="@{/student/record/download}" class="btn btn-light btn-sm">
+                                <i class="bi bi-download me-1"></i> Export CSV
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="stat-card stat-indigo">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="stat-label">Enrolled Courses</div>
+                                    <div class="stat-value" th:text="${courses.size()}">0</div>
+                                </div>
+                                <div class="stat-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card stat-emerald">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="stat-label">Total Course Fee</div>
+                                    <div class="stat-value" th:text="${totalFee}">0</div>
+                                </div>
+                                <div class="stat-icon"><i class="bi bi-currency-rupee"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card stat-sky">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="stat-label">Academic Result</div>
+                                    <div class="stat-value-sm" th:if="${marks != null}"
+                                         th:text="${marks.percentage + '% (Grade ' + marks.grade + ')'}"></div>
+                                    <div class="stat-value-sm text-muted" th:if="${marks == null}">Pending</div>
+                                </div>
+                                <div class="stat-icon"><i class="bi bi-award-fill"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4" id="profile-section">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-person-vcard-fill text-primary me-2"></i>My Profile</span>
+                        <span th:class="${student.active} ? 'soft-badge-success' : 'soft-badge-danger'"
+                              th:text="${student.active} ? 'Active' : 'Inactive'"></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="detail-row">
+                            <div class="detail-label">Student ID</div>
+                            <div class="detail-value fw-semibold" th:text="${'#' + student.id}"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Full Name</div>
+                            <div class="detail-value fw-semibold" th:text="${student.fullName}"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Email Address</div>
+                            <div class="detail-value" th:text="${student.email}"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Phone Number</div>
+                            <div class="detail-value" th:text="${student.phoneNumber != null and !student.phoneNumber.isEmpty()} ? ${student.phoneNumber} : 'Not provided'"></div>
+                        </div>
+                        <div class="detail-row align-items-start">
+                            <div class="detail-label">Address</div>
+                            <div class="detail-value text-secondary" th:text="${student.address != null and !student.address.isEmpty()} ? ${student.address} : 'Not provided'"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4" id="courses-section">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Enrolled Courses</span>
+                        <span class="badge bg-light text-secondary border" th:text="${courses.size() + ' Course(s)'}"></span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="empty-state" th:if="${courses.isEmpty()}">
+                            <i class="bi bi-journal-x"></i>
+                            <div class="fw-semibold text-dark mb-1">No course enrollments yet</div>
+                            <p class="small mb-0">Once the admin enrolls you into courses, they will appear here.</p>
+                        </div>
+
+                        <div class="table-responsive" th:if="${!courses.isEmpty()}">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Course Code</th>
+                                        <th>Course Name</th>
+                                        <th>Duration</th>
+                                        <th class="text-end">Fee</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="course : ${courses}">
+                                        <td data-label="Course Code"><span class="code-badge" th:text="${course.courseCode}"></span></td>
+                                        <td data-label="Course Name" class="fw-semibold" th:text="${course.courseName}"></td>
+                                        <td data-label="Duration" class="text-secondary" th:text="${course.duration}"></td>
+                                        <td data-label="Fee" class="text-end fw-semibold" th:text="${course.fee}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4" id="marks-section">
+                    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span><i class="bi bi-award-fill text-primary me-2"></i>Academic Marks</span>
+                        <div class="d-flex align-items-center gap-2" th:if="${marks != null}">
+                            <span class="badge bg-light text-dark border" th:text="${'Total: ' + marks.totalMarks + ' / 600'}"></span>
+                            <span class="badge bg-light text-primary border" th:text="${marks.percentage + '%'}"></span>
+                            <span class="code-badge" th:text="${'Grade ' + marks.grade}"></span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="empty-state" th:if="${marks == null}">
+                            <i class="bi bi-award"></i>
+                            <div class="fw-semibold text-dark mb-1">No marks published yet</div>
+                            <p class="small mb-0">Your subject marks will appear here once published by the admin.</p>
+                        </div>
+                        <th:block th:if="${marks != null}">
+                            <th:block th:replace="~{fragments/marks-fields :: marksTable(${marks})}"></th:block>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>

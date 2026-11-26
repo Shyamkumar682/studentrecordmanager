@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <!-- Main Content -->
+            <div class="container-fluid px-4 py-4">
+                <div class="page-hero mb-4">
+                    <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3">
+                        <div>
+                            <h2 class="fw-bold mb-1">Academic Dashboard</h2>
+                            <p class="mb-0 opacity-75">Real-time overview of students, active courses, and recent enrollments.</p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a th:href="@{/students/new}" class="btn btn-light text-primary fw-semibold">
+                                <i class="bi bi-person-plus-fill me-1"></i> Add Student
+                            </a>
+                            <a th:href="@{/course/new}" class="btn btn-light text-primary fw-semibold">
+                                <i class="bi bi-journal-plus me-1"></i> Add Course
+                            </a>
+                            <a th:href="@{/marks/new}" class="btn btn-light text-primary fw-semibold">
+                                <i class="bi bi-award-fill me-1"></i> Add Marks
+                            </a>
+                            <a th:href="@{/enrollments/showEnroll}" class="btn btn-dark bg-opacity-25 border-0">
+                                <i class="bi bi-plus-circle me-1"></i> Enroll Student
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card stat-indigo">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <div class="stat-label">Total Students</div>
+                                    <div class="stat-value" th:text="${dashboardStats.totalStudents}">0</div>
+                                </div>
+                                <span class="stat-icon"><i class="bi bi-people-fill"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card stat-emerald">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <div class="stat-label">Total Courses</div>
+                                    <div class="stat-value" th:text="${dashboardStats.totalCourses}">0</div>
+                                </div>
+                                <span class="stat-icon"><i class="bi bi-book-half"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card stat-sky">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <div class="stat-label">Top Course</div>
+                                    <div class="stat-value-sm" th:text="${dashboardStats.topPerformingCourse}">N/A</div>
+                                </div>
+                                <span class="stat-icon"><i class="bi bi-trophy-fill"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card stat-amber">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <div class="stat-label">Enrolled This Month</div>
+                                    <div class="stat-value" th:text="${dashboardStats.studentsEnrolledThisMonth}">0</div>
+                                </div>
+                                <span class="stat-icon"><i class="bi bi-person-check-fill"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Table -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-clock-history text-primary me-2"></i>Recent Student Enrollments</span>
+                        <a th:href="@{/enrollments/enrollmentList}" class="btn btn-sm btn-secondary">View All</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="empty-state" th:if="${students.isEmpty()}">
+                            <i class="bi bi-inbox"></i>
+                            <div class="fw-semibold text-dark mb-1">No enrollments yet</div>
+                            <p class="small mb-3">Enroll a student into one or more courses to see activity here.</p>
+                            <a th:href="@{/enrollments/showEnroll}" class="btn btn-sm btn-primary">Enroll Now</a>
+                        </div>
+                        <div class="table-responsive" th:if="${!students.isEmpty()}">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Student Name</th>
+                                        <th>Email</th>
+                                        <th>Courses</th>
+                                        <th>Total Fee</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="student : ${students}">
+                                        <td data-label="ID" class="text-muted fw-semibold" th:text="${student.studentId}"></td>
+                                        <td data-label="Student Name">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="avatar-circle" th:text="${#strings.substring(student.studentName, 0, 1)}">S</span>
+                                                <span class="fw-semibold" th:text="${student.studentName}"></span>
+                                            </div>
+                                        </td>
+                                        <td data-label="Email" class="text-secondary" th:text="${student.email}"></td>
+                                        <td data-label="Courses">
+                                            <span class="code-badge" th:text="${student.courseCount + ' Courses'}"></span>
+                                        </td>
+                                        <td data-label="Total Fee" class="fw-semibold" th:text="${'Rs. ' + student.totalFee}"></td>
+                                        <td data-label="Actions" class="text-end">
+                                            <a th:href="@{/enrollments/getStudentEnrollmentDetails/{id}(id=${student.studentId}, source='dashboard')}"
+                                               class="btn btn-sm btn-light" title="View Details">
+                                                <i class="bi bi-eye me-1"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>

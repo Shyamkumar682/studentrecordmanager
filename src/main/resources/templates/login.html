@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body class="login-body">
+
+    <div class="card login-card border-0" style="width: 100%; max-width: 430px;">
+        <div class="login-header text-center text-white">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-4 bg-white bg-opacity-25 mb-3" style="width: 58px; height: 58px;">
+                <i class="bi bi-mortarboard-fill fs-2"></i>
+            </div>
+            <h3 class="mb-1 fw-bold">SMS Portal</h3>
+            <p class="mb-0 opacity-75 small">Student Management System</p>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <h4 class="fw-bold text-dark mb-1">Welcome Back</h4>
+                <p class="text-muted small mb-0">Sign in to manage students, courses &amp; enrollments</p>
+            </div>
+
+            <div th:if="${param.error}" class="alert alert-danger text-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                Invalid username or password. Please try again.
+            </div>
+
+            <div th:if="${param.logout}" class="alert alert-success text-center" role="alert">
+                <i class="bi bi-check-circle-fill me-1"></i>
+                You have been logged out successfully.
+            </div>
+
+            <div th:if="${message}" class="alert alert-danger text-center" role="alert" th:text="${message}"></div>
+
+            <form th:action="@{/login}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                <div class="mb-3">
+                    <label for="username" class="form-label text-uppercase small">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text border-end-0"><i class="bi bi-person text-muted"></i></span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="username" name="username"
+                            placeholder="Enter your username" autocomplete="username" required autofocus>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label text-uppercase small">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                        <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="password" name="password"
+                            placeholder="Enter your password" autocomplete="current-password" required>
+                        <button class="btn btn-light border border-start-0" type="button" id="togglePassword" title="Show/Hide Password">
+                            <i class="bi bi-eye text-muted" id="togglePasswordIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-grid mb-4">
+                    <button type="submit" class="btn btn-primary py-2 fs-6">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In as Admin
+                    </button>
+                </div>
+            </form>
+
+            <div class="border-top pt-3 text-center">
+                <div class="text-muted small mb-2">Are you a Student?</div>
+                <div class="d-grid">
+                    <a th:href="@{/student/login}" class="btn btn-light btn-sm">
+                        <i class="bi bi-mortarboard me-1 text-primary"></i> Go to Student Login Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const toggleBtn = document.getElementById('togglePassword');
+        const pwdInput = document.getElementById('password');
+        const toggleIcon = document.getElementById('togglePasswordIcon');
+        if (toggleBtn && pwdInput) {
+            toggleBtn.addEventListener('click', () => {
+                const isPwd = pwdInput.type === 'password';
+                pwdInput.type = isPwd ? 'text' : 'password';
+                toggleIcon.className = isPwd ? 'bi bi-eye-slash text-muted' : 'bi bi-eye text-muted';
+            });
+        }
+    </script>
+</body>
+
+</html>

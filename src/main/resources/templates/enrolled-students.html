@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="page-hero mb-4">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <div>
+                            <h2 class="fw-bold mb-1">Students Enrolled in Courses</h2>
+                            <p class="mb-0 opacity-75">Track enrollment coverage, fees, and quick access to details.</p>
+                        </div>
+                        <a th:href="@{/enrollments/showEnroll}" class="btn btn-light text-primary fw-semibold">
+                            <i class="bi bi-plus-lg me-1"></i> Enroll Student
+                        </a>
+                    </div>
+                </div>
+
+                <div th:if="${message}" class="alert alert-success d-flex align-items-center gap-2 mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span th:text="${message}"></span>
+                </div>
+
+                <form th:replace="~{fragments/layout :: searchBar(@{/enrollments/enrollmentList}, 'Find enrolled student by ID, name, or email...', ${keyword})}"></form>
+
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-person-check-fill text-primary me-2"></i>Enrolled Students</span>
+                        <span class="badge bg-light text-secondary border" th:text="${students.totalElements + ' Total'}"></span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="empty-state" th:if="${students.content.isEmpty()}">
+                            <i class="bi bi-clipboard-x"></i>
+                            <div class="fw-semibold text-dark mb-1">No enrolled students found</div>
+                            <p class="small mb-3">Assign courses to a student to start tracking enrollments.</p>
+                            <a th:href="@{/enrollments/showEnroll}" class="btn btn-sm btn-primary">Enroll Student</a>
+                        </div>
+
+                        <div class="table-responsive" th:if="${!students.content.isEmpty()}">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Student Name</th>
+                                        <th>Email</th>
+                                        <th>Courses Count</th>
+                                        <th>Total Fee</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="student : ${students.content}">
+                                        <td data-label="ID" class="text-muted fw-semibold" th:text="${student.studentId}"></td>
+                                        <td data-label="Name">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="avatar-circle" th:text="${#strings.substring(student.studentName, 0, 1)}">S</span>
+                                                <span class="fw-semibold" th:text="${student.studentName}"></span>
+                                            </div>
+                                        </td>
+                                        <td data-label="Email" class="text-secondary" th:text="${student.email}"></td>
+                                        <td data-label="Courses Count">
+                                            <span class="code-badge" th:text="${student.courseCount + ' Courses'}"></span>
+                                        </td>
+                                        <td data-label="Total Fee" class="fw-semibold" th:text="${'Rs. ' + student.totalFee}"></td>
+                                        <td data-label="Actions" class="text-end">
+                                            <div class="d-inline-flex gap-1">
+                                                <a th:href="@{/enrollments/getStudentEnrollmentDetails/{id}(id=${student.studentId}, source='enrollments')}"
+                                                   class="btn btn-sm btn-light" title="View Details">
+                                                    <i class="bi bi-eye text-primary me-1"></i> View
+                                                </a>
+                                                <form th:action="@{/enrollments/{studentId}/delete(studentId=${student.studentId})}" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Remove all course enrollments for this student?');">
+                                                    <button type="submit" class="btn btn-sm btn-light" title="Remove Enrollment">
+                                                        <i class="bi bi-trash text-danger"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card-footer" th:if="${students.totalPages > 1}">
+                        <nav aria-label="Enrolled students pagination">
+                            <ul class="pagination justify-content-end flex-wrap mt-0">
+                                <li class="page-item" th:classappend="${students.first} ? 'disabled'">
+                                    <a class="page-link" th:href="@{'/enrollments/enrollmentList'(page=${students.first ? 0 : students.number -1}, size=${students.size}, keyword=${keyword})}">Previous</a>
+                                </li>
+                                <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, students.totalPages-1)}"
+                                    th:classappend="${pageNum} == ${students.number} ? 'active' : ''">
+                                    <a class="page-link" th:href="@{'/enrollments/enrollmentList'(page=${pageNum}, size=${students.size}, keyword=${keyword})}" th:text="${pageNum + 1}"></a>
+                                </li>
+                                <li class="page-item" th:classappend="${students.last} ? 'disabled'">
+                                    <a class="page-link" th:href="@{'/enrollments/enrollmentList'(page=${students.last ? students.number : students.number + 1}, size=${students.size}, keyword=${keyword})}">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>
