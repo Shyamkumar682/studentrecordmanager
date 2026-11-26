@@ -6,10 +6,12 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import com.cwm.studentmanagement.model.Courses;
 import com.cwm.studentmanagement.model.Enrollment;
@@ -24,9 +26,6 @@ import com.cwm.studentmanagement.repository.UsersRepository;
 import com.cwm.studentmanagement.service.StudentService;
 import com.cwm.studentmanagement.util.PortalPasswordUtils;
 
-/**
- * Seeds default Admin credentials, 130 total students, sample courses, and sample enrollments.
- */
 @Service
 @Transactional
 public class DataSeedService {
@@ -60,6 +59,9 @@ public class DataSeedService {
 	private final StudentMarksRepository marksRepository;
 	private final StudentService studentService;
 	private final PasswordEncoder passwordEncoder;
+	private final String adminUsername;
+	private final String adminPassword;
+	private final boolean seedDemoData;
 
 	public DataSeedService(UsersRepository usersRepository,
 			StudentRepository studentRepository,
@@ -67,7 +69,10 @@ public class DataSeedService {
 			EnrollmentRepository enrollmentRepository,
 			StudentMarksRepository marksRepository,
 			StudentService studentService,
-			PasswordEncoder passwordEncoder) {
+			PasswordEncoder passwordEncoder,
+			@Value("${app.admin.username:Admin}") String adminUsername,
+			@Value("${app.admin.password:}") String adminPassword,
+			@Value("${app.seed-demo-data:false}") boolean seedDemoData) {
 		this.usersRepository = usersRepository;
 		this.studentRepository = studentRepository;
 		this.courseRepository = courseRepository;
@@ -75,23 +80,32 @@ public class DataSeedService {
 		this.marksRepository = marksRepository;
 		this.studentService = studentService;
 		this.passwordEncoder = passwordEncoder;
+		this.adminUsername = adminUsername;
+		this.adminPassword = adminPassword;
+		this.seedDemoData = seedDemoData;
 	}
 
 	public void seedAll() {
 		seedAdminUser();
 		studentService.ensurePortalAccountsForExistingStudents();
-		seedStudentsUpToTarget();
-		seedSampleCourses();
-		seedSampleEnrollments();
-		seedSampleMarksExcludingLastTen();
+		if (seedDemoData) {
+			seedStudentsUpToTarget();
+			seedSampleCourses();
+			seedSampleEnrollments();
+			seedSampleMarksExcludingLastTen();
+		}
 	}
 
 	private void seedAdminUser() {
-		Users admin = usersRepository.findByUsername("Admin").orElse(null);
+		Users admin = usersRepository.findByUsername(adminUsername).orElse(null);
 		if (admin == null) {
+			if (!StringUtils.hasText(adminPassword)) {
+				log.warn("No Admin user found and ADMIN_PASSWORD is not set; skipping Admin bootstrap.");
+				return;
+			}
 			admin = new Users();
-			admin.setUsername("Admin");
-			admin.setPassword(passwordEncoder.encode("admin@123"));
+			admin.setUsername(adminUsername);
+			admin.setPassword(passwordEncoder.encode(adminPassword));
 			admin.setActive(true);
 			admin.setRole("ADMIN");
 			usersRepository.save(admin);

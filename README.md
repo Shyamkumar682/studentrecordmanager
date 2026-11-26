@@ -34,46 +34,52 @@ A full-stack **Student Management System** built with **Spring Boot 4**, **Sprin
 - **Role Isolation:** Separate Spring Security filter chains ensure `ROLE_STUDENT` users can only access `/student/**` routes and cannot access Admin routes.
 
 ### Seeded Sample Data
-On first startup against an empty/partial database, `DataSeedService` automatically ensures:
-- Default Admin account (`Admin` / `admin@123`)
+When `app.seed-demo-data=true` (`SEED_DEMO_DATA=true`), `DataSeedService` seeds sample data on startup:
 - **130** total students with generated `STUDENT` portal accounts
 - **6** sample courses (`JAVA101`, `SB201`, `DSA202`, `PY301`, `REACT302`, `DEV401`)
 - **50** sample course enrollments
 - Sample marks for all students **except the last 10 records** (so the **Add Marks** workflow can be tested immediately on the newest students)
+
+The initial Admin user (`ADMIN_USERNAME`, default `Admin`) is created on startup when `ADMIN_PASSWORD` (`app.admin.password`) is set.
 
 ---
 
 ## Prerequisites
 
 - **Java 21+** (tested with JDK 24 targeting Java 21)
-- **MySQL 8+** running on `localhost:3306`
+- **MySQL 8+** running on `localhost:3306` (or a cloud MySQL instance)
 
 ---
 
 ## Configuration
 
-Database credentials are kept out of version control. Configure them either via environment variables (`DB_USERNAME`, `DB_PASSWORD`) or by creating an `application-local.properties` file in the project root (ignored by `.gitignore`):
+Secrets and environment-specific settings are kept out of version control.
+
+### Local Development
+Create an `application-local.properties` file in the project root (ignored by `.gitignore`):
 
 ```properties
 # application-local.properties (not committed to Git)
 spring.datasource.username=your_mysql_username
 spring.datasource.password=your_mysql_password
+app.admin.password=your_admin_password
+app.seed-demo-data=true
 ```
 
-[`src/main/resources/application.properties`](src/main/resources/application.properties) reads from `application-local.properties` or environment variables:
+### Environment Variables (Production / Cloud Hosting)
 
-```properties
-spring.application.name=studentmanagement
-spring.config.import=optional:file:./application-local.properties
+| Variable | Description | Default |
+|---|---|---|
+| `PORT` | HTTP server port | `8080` |
+| `DB_URL` | JDBC MySQL connection URL | `jdbc:mysql://localhost:3306/student_mgmt_db?createDatabaseIfNotExist=true&serverTimezone=UTC` |
+| `DB_USERNAME` | MySQL username | `root` |
+| `DB_PASSWORD` | MySQL password | *(empty)* |
+| `ADMIN_USERNAME` | Initial Admin login username | `Admin` |
+| `ADMIN_PASSWORD` | Initial Admin login password (required on fresh DB) | *(empty)* |
+| `SEED_DEMO_DATA` | Seed sample students/courses/marks (`true`/`false`) | `false` |
+| `LOG_DIR` | Directory for log files | `logs` |
 
-spring.datasource.url=jdbc:mysql://localhost:3306/student_mgmt_db?createDatabaseIfNotExist=true&serverTimezone=UTC
-spring.datasource.username=${DB_USERNAME:root}
-spring.datasource.password=${DB_PASSWORD:}
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=false
-spring.jpa.properties.hibernate.format_sql=true
-```
+[`src/main/resources/application.properties`](src/main/resources/application.properties) automatically reads `application-local.properties` (if present) and these environment variables, and enables `server.forward-headers-strategy=framework` for HTTPS reverse proxies.
 
 ---
 
@@ -89,8 +95,19 @@ spring.jpa.properties.hibernate.format_sql=true
 ./mvnw spring-boot:run
 ```
 
+### Docker
+```bash
+docker build -t studentmanagement .
+docker run -p 8080:8080 \
+  -e DB_URL="jdbc:mysql://host.docker.internal:3306/student_mgmt_db?createDatabaseIfNotExist=true&serverTimezone=UTC" \
+  -e DB_USERNAME="your_mysql_username" \
+  -e DB_PASSWORD="your_mysql_password" \
+  -e ADMIN_PASSWORD="your_admin_password" \
+  studentmanagement
+```
+
 Once started, open **http://localhost:8080** in your browser:
-- **Admin Login:** `http://localhost:8080/login` (`Admin` / `admin@123`)
+- **Admin Login:** `http://localhost:8080/login` (use your configured `ADMIN_USERNAME` and `ADMIN_PASSWORD`)
 - **Student Portal Login:** `http://localhost:8080/student/login` (use a student's registered Email ID and their Portal Password shown in the Admin Student Directory)
 
 ---

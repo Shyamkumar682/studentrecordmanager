@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local Secrets & Logs ###
+application-local.properties
+logs/
+*.log
