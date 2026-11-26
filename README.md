@@ -1,1 +1,97 @@
-# StudentRecordManager
+# Student Management System (SMS Portal)
+
+A full-stack **Student Management System** built with **Spring Boot 4**, **Spring Security**, **Spring Data JPA**, **MySQL**, and **Thymeleaf**, featuring separate **Admin Console** and **Student Portal** experiences.
+
+---
+
+## Tech Stack
+
+- **Backend:** Java 21, Spring Boot `4.0.0`, Spring Web MVC, Spring Security, Spring Data JPA, Jakarta Validation, ModelMapper `3.2.3`
+- **Frontend:** Thymeleaf, Bootstrap `5.3.3`, Bootstrap Icons `1.11.3`, Custom CSS
+- **Database:** MySQL (`mysql-connector-j`)
+- **Build Tool:** Maven Wrapper (`mvnw` / `mvnw.cmd`)
+
+---
+
+## Features
+
+### Admin Console (`ROLE_ADMIN`)
+- **Dashboard (`/dashboard`):** Displays total active students, active courses, top performing course, monthly enrollments, and recently enrolled students.
+- **Student Management (`/students/list`):**
+  - Search students by **Student ID**, name, email, or phone number.
+  - Add (`/students/new`) and edit (`/students/{id}/edit`) student records (surname/`lastName` is optional).
+  - Optionally enter subject marks directly when adding a new student.
+  - Quick **Add Marks** action in the student directory for students who do not have marks yet.
+  - View and manage each student's fixed **Portal Login Password**, or reset it back to the default format (`<First 4 letters of First Name><Student ID>`, e.g., `Rahul` with ID `5` → `Rahu5`).
+  - Export student profile, courses, and marks as CSV (`/students/{id}/download`) or Print/PDF.
+- **Course Management (`/course/list`):** Create, search, view, edit, and delete courses (`courseCode`, `courseName`, `duration`, `fee`, `description`).
+- **Course Enrollments (`/enrollments/enrollmentList`):** Multi-select course enrollment with live fee calculation, search by Student ID/name/email, and detailed enrollment views.
+- **Academic Marks (`/marks/list`):** Manage marks (0–100) across 6 subjects (`Java`, `IIOT`, `Sensing Technology`, `Digital Electronic`, `Computer Network`, `Probability`) with live total, percentage, and grade (`A+` to `F`) calculation.
+
+### Student Portal (`ROLE_STUDENT`)
+- **Student Login (`/student/login`):** Students sign in using their **Email ID** (case-insensitive) and the **Portal Password** set on the Admin Portal (default: `<First 4 letters of First Name><Student ID>`). Student ID registration is restricted to Admins only.
+- **Student Dashboard (`/student/dashboard`):** View personal profile details, enrolled courses, total course fees, subject-wise marks/grades, and export/print their own academic record (`/student/record/download`).
+- **Role Isolation:** Separate Spring Security filter chains ensure `ROLE_STUDENT` users can only access `/student/**` routes and cannot access Admin routes.
+
+### Seeded Sample Data
+On first startup against an empty/partial database, `DataSeedService` automatically ensures:
+- Default Admin account (`Admin` / `admin@123`)
+- **130** total students with generated `STUDENT` portal accounts
+- **6** sample courses (`JAVA101`, `SB201`, `DSA202`, `PY301`, `REACT302`, `DEV401`)
+- **50** sample course enrollments
+- Sample marks for all students **except the last 10 records** (so the **Add Marks** workflow can be tested immediately on the newest students)
+
+---
+
+## Prerequisites
+
+- **Java 21+** (tested with JDK 24 targeting Java 21)
+- **MySQL 8+** running on `localhost:3306`
+
+---
+
+## Configuration
+
+Update database settings in [`src/main/resources/application.properties`](src/main/resources/application.properties) if needed:
+
+```properties
+spring.application.name=studentmanagement
+
+spring.datasource.url=jdbc:mysql://localhost:3306/student_mgmt_db?createDatabaseIfNotExist=true&serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=1234
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.format_sql=true
+```
+
+---
+
+## Running the Application
+
+### Windows (PowerShell)
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+### Linux / macOS
+```bash
+./mvnw spring-boot:run
+```
+
+Once started, open **http://localhost:8080** in your browser:
+- **Admin Login:** `http://localhost:8080/login` (`Admin` / `admin@123`)
+- **Student Portal Login:** `http://localhost:8080/student/login` (use a student's registered Email ID and their Portal Password shown in the Admin Student Directory)
+
+---
+
+## Running Tests
+
+Ensure MySQL is running, then execute:
+
+```powershell
+.\mvnw.cmd test
+```
+
+Tests in [`StudentPortalTests.java`](src/test/java/com/cwm/studentmanagement/StudentPortalTests.java) and [`StudentmanagementApplicationTests.java`](src/test/java/com/cwm/studentmanagement/StudentmanagementApplicationTests.java) verify context loading, password generation, Admin-only student registration, role-based access control, Student ID search, optional surnames, and optional marks entry.
