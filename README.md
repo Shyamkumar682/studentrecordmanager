@@ -52,14 +52,23 @@ On first startup against an empty/partial database, `DataSeedService` automatica
 
 ## Configuration
 
-Update database settings in [`src/main/resources/application.properties`](src/main/resources/application.properties) if needed:
+Database credentials are kept out of version control. Configure them either via environment variables (`DB_USERNAME`, `DB_PASSWORD`) or by creating an `application-local.properties` file in the project root (ignored by `.gitignore`):
+
+```properties
+# application-local.properties (not committed to Git)
+spring.datasource.username=your_mysql_username
+spring.datasource.password=your_mysql_password
+```
+
+[`src/main/resources/application.properties`](src/main/resources/application.properties) reads from `application-local.properties` or environment variables:
 
 ```properties
 spring.application.name=studentmanagement
+spring.config.import=optional:file:./application-local.properties
 
 spring.datasource.url=jdbc:mysql://localhost:3306/student_mgmt_db?createDatabaseIfNotExist=true&serverTimezone=UTC
-spring.datasource.username=root
-spring.datasource.password=1234
+spring.datasource.username=${DB_USERNAME:root}
+spring.datasource.password=${DB_PASSWORD:}
 
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=false
