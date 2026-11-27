@@ -1,4 +1,4 @@
-# Student Management System (SMS Portal)
+# Student Management System (RMS Portal)
 
 A full-stack **Student Management System** built with **Spring Boot 4**, **Spring Security**, **Spring Data JPA**, **MySQL**, and **Thymeleaf**, featuring separate **Admin Console** and **Student Portal** experiences.
 
